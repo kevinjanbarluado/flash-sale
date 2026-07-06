@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Env & secrets
+.env
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# Caches
+.cache/
+.vite/
+*.tsbuildinfo
+.eslintcache
+.npm/
+
+# Lock files (regenerated locally / in Docker)
+package-lock.json

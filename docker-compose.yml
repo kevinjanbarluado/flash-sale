@@ -1,0 +1,42 @@
+name: flash-sale
+
+services:
+  flash-sale-redis:
+    image: redis:7-alpine
+    container_name: flash-sale-redis
+    volumes:
+      - flash-sale-redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  flash-sale-backend:
+    build: ./backend
+    image: flash-sale-backend
+    container_name: flash-sale-backend
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      REDIS_URL: redis://flash-sale-redis:6379
+      USE_IN_MEMORY_STORE: "false"
+      TOTAL_STOCK: ${TOTAL_STOCK:-100}
+      PRODUCT_NAME: ${PRODUCT_NAME:-Limited Edition Sneaker}
+    depends_on:
+      flash-sale-redis:
+        condition: service_healthy
+
+  flash-sale-frontend:
+    build: ./frontend
+    image: flash-sale-frontend
+    container_name: flash-sale-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - flash-sale-backend
+
+volumes:
+  flash-sale-redis-data:
